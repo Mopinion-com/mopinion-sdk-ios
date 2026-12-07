@@ -1,5 +1,11 @@
 # Changelog for MopinionSDK iOS
 
+# 1.3.1
+- Reworked screenshot implementation for iPadOS 26 support.
+- Allow default autocorrection for general and dropdown/radio/checkbox text input fields.
+- Adapt leading horizontal margin of close button for iOS 26.
+- The page navigation/action buttons were fixed width, now resize to their content.
+
 # 1.3.0
 - Introduces support for dark mode. Backwards compatible; default configuration for existing forms remains light mode only.
 - Forms can change their colour scheme to OS-setting changes.

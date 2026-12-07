@@ -2,10 +2,10 @@ Pod::Spec.new do |s|
 
   # ―――  Spec Metadata  ―――――――――――――――――――――――――――――――――――――――――――――――――――――――――― #
   s.name         = "MopinionSDK"
-  s.version      = "1.3.1"
-  s.summary      = "Mopinion iOS SDK"
-  s.description  = "Mopinion mobile SDK for iOS. Build dynamic customizable customer feedback forms for your iOS app."
-  s.homepage     = "https://mopinion.com"
+  s.version      = "1.3.2"
+  s.summary      = "Netigate Digital iOS SDK"
+  s.description  = "Netigate Digital SDK for iOS. Build dynamic customizable customer feedback forms for your iOS app."
+  s.homepage     = "https://netigate.net"
 
   # ―――  Spec License  ――――――――――――――――――――――――――――――――――――――――――――――――――――――――――― #
   s.license      = { :type => "MIT" }
