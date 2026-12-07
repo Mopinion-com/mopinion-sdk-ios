@@ -1,9 +1,9 @@
-# Mopinion Mobile SDK for iOS
+# Netigate Digital SDK for iOS
 
-Use the Mopinion Mobile SDK to collect feedback from iOS apps based on events.
+Mopinion SDK is now named Netigate Digital SDK. Use the Netigate Digital SDK to collect feedback from iOS apps based on events.
 For this you can include the SDK as a Framework in your Xcode project.
 
-Other Mopinion SDK's are also available:
+Other Netigate Digital SDK's are also available:
 
 - [iOS web SDK](https://github.com/mopinion-com/mopinion-sdk-ios-web)
 - [Android native and web SDK](https://github.com/mopinion-com/mopinion-sdk-android)
@@ -13,7 +13,7 @@ Other Mopinion SDK's are also available:
 - Release notes
 - [1. Installation](#install)
  - [1.1 Install using Swift PM](#install-spm)
- - [1.2 Install using CocoaPods](#install-cocoapods)
+ - [1.2 Install using CocoaPods (deprecated)](#install-cocoapods)
 - [2. Implement the SDK](#implement)
  - [2.1 Display a form](#display)
  - [2.2 Configure dark mode](#dark-mode)
@@ -22,28 +22,37 @@ Other Mopinion SDK's are also available:
  - [2.5 Using callback mode](#callback-mode)
 - [3. Edit triggers](#edit-triggers)
 
-## Release notes for version 1.3.1
+## Release notes for version 1.3.2
 
 ### Known issues
-- In some cases, the Xcode iOS 26 simulators may render views with unexpected height, position or decorations. Please verify the appearance on physical devices if your app opts out of Liquid Glass.
-- If your app does not opt out of Liquid Glass, both iOS 26 devices and simulators may render full-height black or white opaque backdrops behind partial-height feedback forms.
-- The leading horizontal extra margin of the close button is **always** applied on iOS 26, although this extra margin would not be needed for apps that opt out of Liquid Glass.
+- The close button on iOS 26+ is not yet in Liquid Glass design.
+
+### New
+- Implemented missing icons for drivers license and battery.
+
+### Resolved
+- Fixed: unknown icon names produce a question mark instead of an application crash.
+- Fixed: avoid a potential crash for rare case of malformed block rules.
+- Fixed: iOS 26+ Liquid Glass apps no longer show white/black opaque backdrop behind partial-height feedback forms.
+- Fixed: iPadOS form size issues, changed rounding for iPadOS 26 windowing mode.
 
 ### Changes
-- Reworked screenshot implementation for iPadOS 26 support.
-- Allow default autocorrection for general and dropdown/radio/checkbox text input fields.
-- Adapt leading horizontal margin of close button for iOS 26.
-- The page navigation/action buttons were fixed width, now resize to their content.
+- Design: form footer updated to our new logo.
+- Design: forms open by default as page sheet instead of full screen.
+- Webview forms will now open in light or dark mode if forced by `configuration.setColorScheme()` when that is set to light or dark.
+- The keyboard no longer closes when rotating the app.
+- From December 2026 CocoaPods went read-only, so we will no longer publish to CocoaPods. For this release we have updated our instructions.
 
 ### Remarks
 - This readme applies to both the CocoaPods and Swift Package Manager distribution, as the latter uses the same binaries as the GitHub release for CocoaPods.
-- Built with Xcode 26.3, tested on iOS 18 and iOS/iPadOS 26.4 in iOS 18 compatibility mode.
+- Code objects have not been renamed, they still use the Mopinion name.
+- Built with Xcode 26.3, tested on iOS 18 and iOS/iPadOS 26.7 in iOS 18 compatibility mode.
 
 <br>
 
 ## <a name="install">1. Installation</a>
 
-Install the Mopinion Mobile SDK Framework via either the Swift Package Manager or the popular dependency manager [Cocoapods](https://cocoapods.org).
+Install the Netigate Digital SDK Framework via the Swift Package Manager (swiftpm). For the once popular but now deprecated dependency manager [Cocoapods](https://cocoapods.org), see our [notes in section 1.2](#install-cocoapods).
 
 ### <a name="install-spm">1.1 Install using Swift Package Manager in Xcode 26</a>
 1. If you no longer want to use CocoaPods for your project, then in terminal, at the root folder of your project execute: <br>
@@ -55,40 +64,54 @@ After that you can optionally remove the `<your-project-name>.xcworkspace` if it
 The Swift Package Collections panel appears. 
 4. In the search field of the panel, enter `https://github.com/mopinion-com/mopinion-sdk-ios-swiftpm` and press enter.
 5. From the drop-down button `Dependency Rule`, choose one of the following options:
-	- `Exact Version` and in the version field enter `1.3.1`.
-	- `Up to Next Major Version` and in the version field enter `1.3.1`.
+	- `Exact Version` and in the version field enter `1.3.2`.
+	- `Up to Next Major Version` and in the version field enter `1.3.2`.
 6. Click the button `Add Package`. A package product selection panel appears.
 7. Choose `MopinionSDK` and click the button `Add Package`. 
 8. If Xcode 14.2 shows a warning `PackageIndex.findPackages failed: featureDisabled`, then clean your project, close the project and open your project again in Xcode. The warning will have disappeared.
 
 <br>
 
-### <a name="install-cocoapods">1.2 Install using CocoaPods</a>
-Skip this section if you've installed with swiftpm.
+### <a name="install-cocoapods">1.2 Install using CocoaPods (deprecated)</a>
+Skip this section if you've installed with swiftpm.<br>
+CocoaPods has gone read-only. New projects should use Swift Package Manager. The following instructions are only for existing projects that didn't migrate from CocoaPods to swiftpm yet:
 
-1. Install CocoaPods if you didn't have it installed yet. From macOS Monterey 12.1 installation of cocoapods 1.11.2 works out of the box on ARM based Macs:
+1. Download and unpack our [zip file for CocoaPods from GitHub](https://github.com/Mopinion-com/mopinion-sdk-ios/releases/tag/1.3.2) to a temporary folder outside your project, for instance in `~/MyDownloads`.
+
+2. From here, you can either add the podspec to your custom repo:
 
  ```sh
-sudo gem install cocoapods
+pod repo push yourcustomrepo MopinionSDK.podspec
 ```
 
-2. In the terminal, create a `Podfile` in the folder that contains your Xcode project :
+	and then add it to your project's Podfile based on the version:
+
+ ```ruby
+platform :ios, '12.0'
+source "<PATH_TO_YOUR_CUSTOM_REPO>"
+use_frameworks!
+target '<YOUR TARGET>' do
+    pod 'MopinionSDK', '>= 1.3.2'
+end
+```
+
+3. or if you don't use a custom repo, add it directly to your project's `Podfile` as a local development pod:
 
  ```ruby
 platform :ios, '12.0'
 use_frameworks!
 target '<YOUR TARGET>' do
-    pod 'MopinionSDK', '>= 1.3.1'
+    pod 'MopinionSDK', :path => "/Users/yourhomedir/MyDownloads/MopinionSDK-1.3.2.cocoapods"
 end
 ```
 
-3. From that folder, install the needed pods:
+4. From your project folder, install the needed pods:
 
  ```sh
 $ pod install
 ```
 
-4. After this, going forward you should use the newly created `<your-project-name>.xcworkspace` file to open in Xcode.
+5. And open `<your-project-name>.xcworkspace` file in Xcode as usual.
 
 <br>
 
@@ -101,12 +124,12 @@ In your app code, for instance the `AppDelegate.swift` file, put:
 import MopinionSDK
 ...
 // debug mode
-MopinionSDK.load("<MOPINION DEPLOYMENT KEY>", true)
+MopinionSDK.load("<NETIGATE DIGITAL DEPLOYMENT KEY>", true)
 // live
-MopinionSDK.load("<MOPINION DEPLOYMENT KEY>")
+MopinionSDK.load("<NETIGATE DIGITAL DEPLOYMENT KEY>")
 ```
 
-Replace the `<MOPINION DEPLOYMENT KEY>` by your specific deployment key. Copy this key using a web browser from your Mopinion account, in side menu `Data collection`, section `Deployments`, via the button with symbol `<>`.
+Replace the `<NETIGATE DIGITAL DEPLOYMENT KEY>` by your specific deployment key. Copy this key using a web browser from your Netigate Digital account, in side menu `Data collection`, section `Deployments`, via the button with symbol `<>`.
 
 In an UIViewController, for example `ViewController.swift`, put:
 
@@ -117,9 +140,9 @@ MopinionSDK.event(self, "_button")
 ```
 where `"_button"` is the default name for a passive form event.
 
-You are free to name events after custom events in your app and define them in the Mopinion deployment interface.  
+You are free to name events after custom events in your app and define them in the Netigate Digital deployment interface.  
 
-In the Mopinion system you can enable or disable the feedback form when (a user of) your app submits the event. The SDK will ignore unknown events, so you can implement all events beforehand in your app and freely assign/remove forms to them after your app has been released.
+In the Netigate Digital system you can enable or disable the feedback form when (a user of) your app submits the event. The SDK will ignore unknown events, so you can implement all events beforehand in your app and freely assign/remove forms to them after your app has been released.
 
 The event could be a touch of a button, at the end of a transaction, proactive, etc.
 
@@ -326,7 +349,7 @@ This snippet of pseudo code highlights the key points on how the aforementioned 
 ...
 import MopinionSDK
 ...
-// assuming that in your AppDelegate, you already did MopinionSDK.load(<MOPINION DEPLOYMENT KEY>)
+// assuming that in your AppDelegate, you already did MopinionSDK.load(<NETIGATE DIGITAL DEPLOYMENT KEY>)
 ...
 class ViewController: UIViewController, MopinionOnEvaluateDelegate {
 ...
@@ -531,8 +554,8 @@ class YourViewController: UIViewController, MopinionOnEvaluateDelegate {
 
 ## <a name="edit-triggers">3. Edit triggers</a>
 
-In the Mopinion deployment editor you can define event names and triggers that will work with the SDK event names that you used in your app.
-Login to your Mopinion account and go to Data collection, Deployments to use this functionality.
+In the Netigate Digital deployment editor you can define event names and triggers that will work with the SDK event names that you used in your app.
+Login to your Netigate Digital account and go to Data collection, Deployments to use this functionality.
 
 ![Deployment Editor](images/deployment_edit_triggers.png)
 
