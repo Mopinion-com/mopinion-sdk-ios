@@ -89,6 +89,7 @@ pod repo push yourcustomrepo MopinionSDK.podspec
  ```ruby
 platform :ios, '12.0'
 source "<PATH_TO_YOUR_CUSTOM_REPO>"
+source "https://cdn.cocoapods.org/"
 use_frameworks!
 target '<YOUR TARGET>' do
     pod 'MopinionSDK', '>= 1.3.2'
